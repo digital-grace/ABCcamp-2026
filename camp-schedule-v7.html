@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Camp '26 v7</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#F5C800;--yd:#D4A800;
+  --t:#2ABFBF;--td:#1a9999;
+  --dk:#1C1C1E;
+  --wh:#fff;
+  --bg:#F7F7F7;
+  --grey:#E5E5EA;
+  --muted:#8E8E93;
+  --r:18px;
+  --f:'Nunito',sans-serif;
+}
+html{height:100%}body{min-height:100%;background:var(--bg);font-family:var(--f);-webkit-font-smoothing:antialiased;color:var(--dk)}
+body{max-width:430px;margin:0 auto;padding-bottom:100px;position:relative}
+
+/* HEADER */
+.hdr{background:var(--dk);padding:16px 16px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.hdr-avatar{width:44px;height:44px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hdr-streak{flex:1}
+.hdr-num{font-size:28px;font-weight:900;color:var(--y);line-height:1}
+.hdr-num span{font-size:14px;font-weight:700;color:var(--wh);margin-left:4px}
+.hdr-sub{font-size:12px;color:var(--muted);font-weight:600;margin-top:1px}
+.notif-btn{background:rgba(255,255,255,.1);border:none;color:var(--wh);font-family:var(--f);font-size:11px;font-weight:700;padding:7px 11px;border-radius:20px;cursor:pointer;transition:background .2s}
+.notif-btn.on{background:var(--t);color:var(--wh)}
+
+/* DAY STRIP */
+.day-strip-wrap{padding:14px 0 0;overflow:hidden}
+.day-strip{display:flex;gap:8px;padding:0 16px 8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.day-strip::-webkit-scrollbar{display:none}
+.day-pill{scroll-snap-align:start;flex-shrink:0;background:var(--grey);border-radius:50px;padding:8px 14px;text-align:center;cursor:pointer;transition:all .18s;min-width:62px;border:2px solid transparent}
+.day-pill .dp-date{font-size:18px;font-weight:900;line-height:1}
+.day-pill .dp-mon{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:1px}
+.day-pill .dp-count{font-size:10px;font-weight:700;color:var(--muted);margin-top:4px}
+.day-pill.active{background:var(--y);border-color:var(--yd)}
+.day-pill.active .dp-mon,.day-pill.active .dp-count{color:var(--dk)}
+.day-pill.today-dot{border-color:var(--t)}
+
+/* TODAY BLOCK */
+.today-block{margin:10px 16px 0;background:var(--y);border-radius:22px;padding:16px}
+.today-label{font-size:20px;font-weight:900;color:var(--dk)}
+.today-label em{font-style:normal;font-size:14px;font-weight:600;color:rgba(0,0,0,.5)}
+
+/* HERO CARD */
+.hero-card{margin:0 16px 0;background:var(--dk);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.hero-card::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;background:rgba(245,200,0,.08);border-radius:50%}
+.hero-badge{display:inline-block;background:var(--y);color:var(--dk);font-size:9px;font-weight:900;letter-spacing:1.2px;padding:3px 10px;border-radius:20px;text-transform:uppercase;margin-bottom:8px}
+.hero-name{font-size:18px;font-weight:900;color:var(--wh);line-height:1.2;margin-bottom:4px}
+.hero-time{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:10px}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between}
+.hero-mins{font-size:44px;font-weight:900;color:var(--y);line-height:1}
+.hero-unit{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.hero-progress{height:5px;background:rgba(255,255,255,.12);border-radius:5px;margin-top:12px;overflow:hidden}
+.hero-fill{height:100%;background:linear-gradient(90deg,var(--y),var(--t));border-radius:5px;transition:width 1s linear}
+
+/* UP NEXT PILL */
+.upnext{margin:8px 16px 0;background:var(--t);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.upnext-badge{background:rgba(0,0,0,.2);color:var(--wh);font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;white-space:nowrap;letter-spacing:.8px;text-transform:uppercase}
+.upnext-name{flex:1;font-size:13px;font-weight:800;color:var(--wh);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upnext-mins{font-size:13px;font-weight:900;color:var(--dk);background:var(--y);padding:3px 10px;border-radius:20px;white-space:nowrap}
+
+/* ALERTS */
+.alert{margin:8px 16px 0;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;display:none;line-height:1.4}
+.alert.warn{background:#FFF3CD;color:#856404;border:2px solid #FFCA28}
+.alert.danger{background:#FDECEA;color:#c0392b;border:2px solid #e74c3c}
+
+/* TIMELINE */
+.tl{padding:12px 16px 0}
+.tl-day-head{font-size:20px;font-weight:900;margin-bottom:10px;color:var(--dk)}
+.tl-day-head em{font-size:13px;font-style:normal;font-weight:600;color:var(--muted);margin-left:4px}
+
+.ev{background:var(--wh);border-radius:18px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;transition:opacity .2s;position:relative;border:2px solid transparent}
+.ev.past{opacity:1}
+.ev.active{border-color:var(--y);background:#FFFDE7}
+.ev-check{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--grey);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:14px;transition:all .2s}
+.ev.past .ev-check{background:var(--dk);border-color:var(--dk);color:var(--y)}
+.ev.active .ev-check{background:var(--y);border-color:var(--y);color:var(--dk)}
+.ev-body{flex:1;min-width:0}
+.ev-name{font-size:14px;font-weight:800;line-height:1.3}
+.ev-time{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.ev-sub{font-size:11px;color:var(--t);font-weight:700;margin-top:3px}
+.ev-live{background:var(--y);color:var(--dk);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px;letter-spacing:.8px;display:inline-block;margin-top:4px}
+
+/* INLINE NOTICE */
+.ev-notice{margin-top:8px;background:#FFF9C4;border:1.5px solid var(--y);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;color:#5a4a00;line-height:1.4}
+.ev-notice.red{background:#FDECEA;border-color:#e74c3c;color:#c0392b}
+
+/* NOTEBOOK */
+.notebook{margin-top:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.nb-head{font-size:10px;font-weight:900;color:var(--t);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.nb-ta{width:100%;border:2px solid var(--grey);border-radius:10px;font-family:var(--f);font-size:13px;padding:9px 11px;resize:vertical;min-height:80px;background:var(--wh);color:var(--dk);line-height:1.5;transition:border-color .2s}
+.nb-ta:focus{outline:none;border-color:var(--t)}
+.nb-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.nb-cc{font-size:10px;color:var(--muted);font-weight:700}
+.nb-save{background:var(--dk);color:var(--y);border:none;font-family:var(--f);font-size:11px;font-weight:900;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .2s}
+.nb-save.ok{background:var(--t);color:var(--wh)}
+
+/* BOTTOM TRAY */
+.tray{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:var(--wh);border-top:2px solid var(--grey);padding:12px 16px;display:flex;gap:8px;z-index:50}
+.tray-nav{flex:0 0 auto;display:flex;gap:4px;background:var(--grey);border-radius:14px;padding:4px}
+.tray-nav button{background:transparent;border:none;font-size:22px;padding:8px 13px;border-radius:11px;cursor:pointer;transition:background .15s}
+.tray-nav button.act{background:var(--wh)}
+.export-btn{flex:1;background:var(--dk);color:var(--y);border:none;font-family:var(--f);font-size:14px;font-weight:900;border-radius:14px;cursor:pointer;transition:all .2s;letter-spacing:.5px;padding:12px 0}
+.export-btn:hover{background:var(--y);color:var(--dk)}
+
+/* SIM */
+.sim-wrap{flex:1;background:var(--grey);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:5px}
+.sim-lbl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.sim-sel{background:transparent;border:none;font-family:var(--f);font-size:13px;font-weight:700;color:var(--dk);flex:1;-webkit-appearance:none;cursor:pointer}
+.sim-rst{background:var(--dk);color:var(--y);border:none;font-family:var(--f);font-size:12px;font-weight:900;padding:6px 11px;border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-avatar">⛺</div>
+  <div class="hdr-streak">
+    <div style="font-size:14px;font-weight:900;color:var(--y);line-height:1.2">COS Annual Bible Camp 2026</div>
+    <div class="hdr-sub">Four Points Sheraton Puchong · 8–11 Jun</div>
+  </div>
+  <button class="notif-btn" id="notifBtn" onclick="toggleNotif()">🔔 Alerts</button>
+</div>
+
+<div class="day-strip-wrap">
+  <div class="day-strip" id="dayStrip"></div>
+</div>
+
+<div style="margin:10px 16px 0;display:flex;flex-direction:column;gap:8px">
+  <div class="hero-card" id="heroCard">
+    <div class="hero-badge" id="heroBadge">NOW</div>
+    <div class="hero-name" id="heroName">Loading…</div>
+    <div class="hero-time" id="heroTime"></div>
+    <div class="hero-row">
+      <div><div class="hero-mins" id="heroMins">—</div></div>
+      <div class="hero-unit">min left</div>
+    </div>
+    <div class="hero-progress"><div class="hero-fill" id="heroFill" style="width:0"></div></div>
+  </div>
+  <div class="upnext" id="upnextRow">
+    <div class="upnext-badge">Up Next</div>
+    <div class="upnext-name" id="upnextName">—</div>
+    <div class="upnext-mins" id="upnextMins"></div>
+  </div>
+  <div class="alert warn" id="alertWarn">⚠️ Lunch not provided today — plan external meals!</div>
+  <div class="alert danger" id="alertDanger">🚨 Check-out NOW! 45-min window closing.</div>
+</div>
+
+<div class="tl" id="tl"></div>
+
+<div class="tray" style="flex-direction:column;gap:8px;padding:10px 16px 14px">
+  <div style="display:flex;gap:8px;width:100%">
+    <div class="sim-wrap">
+      <span class="sim-lbl">SIM</span>
+      <select class="sim-sel" id="simDay" onchange="onSim()">
+        <option value="">Live</option>
+        <option value="0">Mon</option><option value="1">Tue</option>
+        <option value="2">Wed</option><option value="3">Thu</option>
+      </select>
+      <select class="sim-sel" id="simTime" onchange="onSim()"><option value="">--:--</option></select>
+      <button class="sim-rst" onclick="resetSim()">↺</button>
+    </div>
+    <button class="export-btn" onclick="exportNotes()">⬇ Notes</button>
+  </div>
+</div>
+
+<script>
+const DAYS=['Mon','Tue','Wed','Thu'],DATES=['8','9','10','11'],MON='Jun';
+const CAMP=[new Date(2026,5,8),new Date(2026,5,9),new Date(2026,5,10),new Date(2026,5,11)];
+const SCH=[
+  [0,6,30,6,45,'Report in Church',null,null],
+  [0,6,45,11,15,'Set off & Travel to Hotel',null,null],
+  [0,12,0,14,0,'LUNCH @ Seremban ONE DESTINY',null,null],
+  [0,14,0,15,30,'Continue Travel to Hotel',null,null],
+  [0,15,30,18,0,'Worship / Briefing / Check-in',null,null],
+  [0,18,0,19,15,'DINNER',null,null],
+  [0,19,15,19,30,'Pre-service Prayer',null,null],
+  [0,19,30,20,0,'Praise & Worship',null,null],
+  [0,20,0,21,30,'Exhortation 1',null,1],
+  [0,21,30,22,0,'Body Ministry',null,null],
+  [0,22,0,22,30,'Light Refreshments / Fellowship',null,null],
+  [1,6,30,8,45,'Breakfast','Morning Devotion 7:00–7:30',null],
+  [1,8,45,9,0,'Pre-service Prayer',null,null],
+  [1,9,0,9,30,'Praise & Worship',null,null],
+  [1,9,30,10,45,'Exhortation 2',null,2],
+  [1,10,45,11,15,'Tea Break',null,null],
+  [1,11,15,12,0,'Exhortation 3',null,3],
+  [1,12,0,14,0,'LUNCH @ Hotel',null,null],
+  [1,14,0,15,30,'Exhortation 4',null,4],
+  [1,15,30,18,0,'Free & Easy',null,null],
+  [1,18,0,19,15,'DINNER',null,null],
+  [1,19,15,19,30,'Pre-service Prayer',null,null],
+  [1,19,30,20,0,'Praise & Worship',null,null],
+  [1,20,0,21,30,'Exhortation 5',null,5],
+  [1,21,30,22,0,'Body Ministry',null,null],
+  [1,22,0,22,30,'Light Refreshments / Fellowship',null,null],
+  [2,6,30,8,45,'Breakfast','Morning Devotion 7:00–7:30',null],
+  [2,8,45,9,0,'Pre-service Prayer',null,null],
+  [2,9,0,9,30,'Praise & Worship',null,null],
+  [2,9,30,10,45,'Exhortation 6',null,6],
+  [2,10,45,18,0,'Free & Easy','No Lunch Provided',null],
+  [2,18,0,19,15,'DINNER',null,null],
+  [2,19,15,19,30,'Pre-service Prayer',null,null],
+  [2,19,30,20,0,'Praise & Worship',null,null],
+  [2,20,0,21,30,'Exhortation 7',null,7],
+  [2,21,30,22,0,'Body Ministry',null,null],
+  [2,22,0,22,30,'Light Refreshments / Fellowship',null,null],
+  [3,6,30,8,45,'Breakfast','Morning Devotion 7:00–7:30',null],
+  [3,8,45,9,0,'Pre-service Prayer',null,null],
+  [3,9,0,9,30,'Praise & Worship',null,null],
+  [3,9,30,10,45,'Exhortation 8 & Testimonies / Thanksgiving',null,8],
+  [3,11,0,11,30,'Check-out',null,null],
+  [3,11,30,12,30,'LUNCH @ Hotel',null,null],
+  [3,12,30,20,0,'Travel to Singapore','ETA 20:00',null],
+]
+const tm=(h,m)=>h*60+m,ft=(h,m)=>`${h%12||12}:${m<10?'0'+m:m}${h<12?'am':'pm'}`;
+let simDay=null,simTime=null,activeDay=0,notifOn=false,scheduled=[];
+
+function now(){
+  if(simDay!==null&&simTime){
+    let d=new Date(CAMP[simDay]),p=simTime.split(':');
+    d.setHours(+p[0],+p[1],0,0);return d;
+  }
+  return new Date();
+}
+function dayIdx(n){
+  for(let i=0;i<4;i++){let c=CAMP[i];if(n.getFullYear()===c.getFullYear()&&n.getMonth()===c.getMonth()&&n.getDate()===c.getDate())return i;}
+  return null;
+}
+function dayEvs(d){return SCH.filter(e=>e[0]===d)}
+
+function buildStrip(){
+  const n=now(),ti=dayIdx(n),nm=tm(n.getHours(),n.getMinutes());
+  const c=document.getElementById('dayStrip');c.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const evs=dayEvs(i);
+    const done=evs.filter(e=>ti===i&&nm>=tm(e[3],e[4])).length;
+    const p=document.createElement('div');
+    p.className='day-pill'+(i===activeDay?' active':'')+(i===ti&&i!==activeDay?' today-dot':'');
+    p.innerHTML=`<div class="dp-date">${DATES[i]}</div><div class="dp-mon">${MON}</div><div class="dp-count">${done}/${evs.length} done</div>`;
+    p.onclick=()=>{activeDay=i;render();};
+    c.appendChild(p);
+  });
+}
+
+function buildTL(){
+  const n=now(),ti=dayIdx(n),nm=tm(n.getHours(),n.getMinutes());
+  const evs=dayEvs(activeDay);
+  const c=document.getElementById('tl');c.innerHTML='';
+  const hd=document.createElement('div');hd.className='tl-day-head';
+  hd.innerHTML=`${DAYS[activeDay]}, <em>${DATES[activeDay]} Jun</em>`;
+  c.appendChild(hd);
+  evs.forEach(ev=>{
+    const [,hs,ms,he,me,name,sub,xi]=ev;
+    const s=tm(hs,ms),e=tm(he,me);
+    const isT=activeDay===ti,past=isT&&nm>=e,active=isT&&nm>=s&&nm<e;
+    const card=document.createElement('div');
+    card.className='ev'+(past?' past':'')+(active?' active':'');
+    const icon=past?'✓':active?'▶':'○';
+    card.innerHTML=`<div class="ev-check">${icon}</div><div class="ev-body">
+      <div class="ev-name">${name}</div>
+      <div class="ev-time">${ft(hs,ms)} – ${ft(he,me)}</div>
+      ${sub?`<div class="ev-sub">${sub}</div>`:''}
+      ${active?`<span class="ev-live">● LIVE</span>`:''}
+    </div>`;
+    if(activeDay===2&&hs===10&&ms===45){
+      const n2=document.createElement('div');n2.className='ev-notice';n2.textContent='⚠️ Lunch not provided today. Plan external meals.';
+      card.querySelector('.ev-body').appendChild(n2);
+    }
+    if(activeDay===3&&hs===11&&ms===0){
+      const n2=document.createElement('div');n2.className='ev-notice red';n2.textContent='🚨 Check-out now! 45-min window.';
+      card.querySelector('.ev-body').appendChild(n2);
+    }
+    if(xi){card.querySelector('.ev-body').appendChild(buildNB(xi));}
+    c.appendChild(card);
+  });
+  const eod=document.createElement("div");eod.style.cssText="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:14px 0 4px;letter-spacing:1px";eod.textContent="— End of Day —";c.appendChild(eod);
+}
+
+function buildNB(i){
+  const key='exh-'+i,val=localStorage.getItem(key)||'';
+  const w=document.createElement('div');w.className='notebook';
+  const ta=document.createElement('textarea');ta.className='nb-ta';ta.placeholder='Notes…';ta.value=val;
+  const cc=document.createElement('span');cc.className='nb-cc';cc.textContent=val.length+' chars';
+  const sv=document.createElement('button');sv.className='nb-save';sv.textContent='Save';
+  ta.oninput=()=>{localStorage.setItem(key,ta.value);cc.textContent=ta.value.length+' chars'};
+  sv.onclick=()=>{localStorage.setItem(key,ta.value);sv.classList.add('ok');sv.textContent='✓ Saved';setTimeout(()=>{sv.classList.remove('ok');sv.textContent='Save';},1500)};
+  const foot=document.createElement('div');foot.className='nb-foot';foot.appendChild(cc);foot.appendChild(sv);
+  w.innerHTML=`<div class="nb-head">✦ Exhortation ${i} Notes</div>`;
+  w.appendChild(ta);w.appendChild(foot);
+  return w;
+}
+
+function updateHero(){
+  const n=now(),ti=dayIdx(n),nm=tm(n.getHours(),n.getMinutes());
+  const hName=document.getElementById('heroName'),hTime=document.getElementById('heroTime'),
+        hMins=document.getElementById('heroMins'),hFill=document.getElementById('heroFill'),
+        hBadge=document.getElementById('heroBadge'),
+        uName=document.getElementById('upnextName'),uMins=document.getElementById('upnextMins'),
+        aW=document.getElementById('alertWarn'),aD=document.getElementById('alertDanger');
+  if(ti===null){hBadge.textContent='OFF';hName.textContent='Camp not active';hTime.textContent='';hMins.textContent='—';hFill.style.width='0';uName.textContent='—';uMins.textContent='';return;}
+  const evs=dayEvs(ti);let cur=null,nxt=null;
+  for(let i=0;i<evs.length;i++){
+    const [,hs,ms,he,me]=evs[i],s=tm(hs,ms),e=tm(he,me);
+    if(nm>=s&&nm<e)cur=evs[i];
+    if(nm<s&&!nxt)nxt=evs[i];
+  }
+  if(cur){
+    hBadge.textContent='NOW';hName.textContent=cur[5];hTime.textContent=`${ft(cur[1],cur[2])} – ${ft(cur[3],cur[4])}`;
+    const rem=tm(cur[3],cur[4])-nm,dur=tm(cur[3],cur[4])-tm(cur[1],cur[2]);
+    hMins.textContent=rem;hFill.style.width=Math.round(((dur-rem)/dur)*100)+'%';
+  } else if(nxt){
+    hBadge.textContent='NEXT';hName.textContent=nxt[5];hTime.textContent=`Starts ${ft(nxt[1],nxt[2])}`;
+    hMins.textContent=tm(nxt[1],nxt[2])-nm;hFill.style.width='0';
+  } else {
+    hBadge.textContent='DONE';hName.textContent='Day complete 🎉';hTime.textContent='';hMins.textContent='0';hFill.style.width='100%';
+  }
+  if(nxt){uName.textContent=nxt[5];uMins.textContent=(tm(nxt[1],nxt[2])-nm)+'m';}
+  else{uName.textContent='No more sessions';uMins.textContent='';}
+  aW.style.display=(ti===2&&nm>=720&&nm<1080)?'block':'none';
+  aD.style.display=(ti===3&&nm>=660&&nm<690)?'block':'none';
+}
+
+function toggleNotif(){
+  if(!('Notification' in window)){alert('Not supported');return;}
+  if(!notifOn){
+    Notification.requestPermission().then(p=>{
+      if(p==='granted'){notifOn=true;document.getElementById('notifBtn').classList.add('on');document.getElementById('notifBtn').textContent='🔔 On';sched();}
+    });
+  } else {notifOn=false;document.getElementById('notifBtn').classList.remove('on');document.getElementById('notifBtn').textContent='🔔 Alerts';scheduled.forEach(clearTimeout);scheduled=[];}
+}
+function sched(){
+  const n=now(),ti=dayIdx(n);if(ti===null)return;
+  dayEvs(ti).forEach(ev=>{
+    const t=new Date(CAMP[ti]);t.setHours(ev[1],ev[2]-5,0,0);
+    const diff=t-n;if(diff>0)scheduled.push(setTimeout(()=>new Notification('⏰ Starting in 5min',{body:ev[5]}),diff));
+  });
+}
+
+function buildSimTimes(){
+  const s=document.getElementById('simTime');s.innerHTML='<option value="">--:--</option>';
+  for(let h=6;h<24;h++)for(let m=0;m<60;m+=15){const hh=h<10?'0'+h:h,mm=m<10?'0'+m:m;const o=document.createElement('option');o.value=`${hh}:${mm}`;o.textContent=`${hh}:${mm}`;s.appendChild(o);}
+}
+function onSim(){
+  const dv=document.getElementById('simDay').value,tv=document.getElementById('simTime').value;
+  simDay=dv!==''?+dv:null;simTime=tv||null;
+  const ti=dayIdx(now());if(ti!==null)activeDay=ti;
+  render();
+}
+function resetSim(){document.getElementById('simDay').value='';document.getElementById('simTime').value='';simDay=null;simTime=null;activeDay=dayIdx(new Date())??0;render();}
+function exportNotes(){
+  let t=`BIBLE CAMP 2026 – NOTES\nExported: ${new Date().toLocaleString()}\n\n`;
+  for(let i=1;i<=8;i++)t+=`── Exhortation ${i} ──\n${localStorage.getItem('exh-'+i)||'(empty)'}\n\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='camp-notes.txt';a.click();
+}
+function render(){buildStrip();buildTL();updateHero();}
+
+buildSimTimes();
+activeDay=dayIdx(new Date())??0;
+render();
+setInterval(render,30000);
+</script>
+</body>
+</html>
